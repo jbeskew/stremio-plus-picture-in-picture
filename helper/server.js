@@ -78,7 +78,7 @@ function openPip(o) {
   const size = num(o.size, 33, 10, 90);
   const time = num(o.time, 0, 0, 1e7);
   const args = [
-    '--no-config', '--ontop', '--title-bar=no', '--snap-window', '--keepaspect-window',
+    '--no-config', '--ytdl=no', '--load-scripts=no', '--ontop', '--title-bar=no', '--snap-window', '--keepaspect-window',
     '--autofit=' + size + '%', '--geometry=' + (CORNERS[o.corner] || CORNERS.br),
     '--hwdec=auto-safe', '--force-window=immediate', '--keep-open=no', '--osd-level=1',
     '--input-ipc-server=' + PIPE, '--input-conf=' + path.join(__dirname, 'pip-input.conf'),
