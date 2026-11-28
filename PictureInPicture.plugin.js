@@ -26,7 +26,7 @@
   ];
   const ICON = '<svg class="icon-qy6I6 custom-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="14" rx="2"/><rect x="11.5" y="10.5" width="8" height="6" rx="1" fill="currentColor"/></svg>';
 
-  let open = false, timer = null, busy = false;
+  let open = false, timer = null, busy = false, offVol = null, volTimer = null;
 
   async function helper(path, body) {
     const r = await fetch(HELPER + path, body === undefined ? {} : {
@@ -86,10 +86,24 @@
       if ((await api.getSetting('pauseMain')) !== false) P.pause();
       setActive(true);
       timer = setInterval(poll, 1000);
+      // tie the PiP volume to the main Stremio volume slider / mute button
+      if (offVol) offVol();
+      offVol = P.on((type) => { if (type === 'volume') pushVolume(); });
     } finally { busy = false; }
   }
 
+  function pushVolume() {
+    if (volTimer) return;
+    volTimer = setTimeout(() => {
+      volTimer = null;
+      const st = P.state();
+      if (st.volume == null) return;
+      helper('/volume', { volume: st.volume, mute: !!st.mute }).catch(() => {});
+    }, 60);
+  }
+
   async function finish(time) {
+    if (offVol) { offVol(); offVol = null; }
     if (timer) clearInterval(timer);
     timer = null;
     setActive(false);

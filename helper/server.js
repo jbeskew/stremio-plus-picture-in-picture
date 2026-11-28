@@ -135,6 +135,22 @@ const server = http.createServer((req, res) => {
   if (req.method === 'GET' && req.url === '/health') return send(res, 200, { ok: true, mpv: !!findMpv() });
   if (req.method === 'GET' && req.url === '/status') return send(res, 200, state);
   if (req.method === 'POST' && req.url === '/close') { closePip(); return send(res, 200, Object.assign({ ok: true }, state)); }
+  if (req.method === 'POST' && req.url === '/volume') {
+    let body = '';
+    req.on('data', (d) => { body += d; if (body.length > 1e3) req.destroy(); });
+    req.on('end', () => {
+      let o;
+      try { o = JSON.parse(body); } catch (_) { return send(res, 400, { ok: false, error: 'json' }); }
+      if (!pipe || !proc) return send(res, 200, { ok: false, error: 'not-running' });
+      const v = Number(o.volume);
+      try {
+        if (Number.isFinite(v)) pipe.write(JSON.stringify({ command: ['set_property', 'volume', Math.min(130, Math.max(0, v))] }) + '\n');
+        if (typeof o.mute === 'boolean') pipe.write(JSON.stringify({ command: ['set_property', 'mute', o.mute] }) + '\n');
+      } catch (_) {}
+      send(res, 200, { ok: true });
+    });
+    return;
+  }
   if (req.method === 'POST' && req.url === '/open') {
     let body = '';
     req.on('data', (d) => { body += d; if (body.length > 1e5) req.destroy(); });
