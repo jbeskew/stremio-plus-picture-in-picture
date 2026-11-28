@@ -1,0 +1,8 @@
+.env*
+*.log
+config.json
+.claude/
+node_modules/
+# binaries are not committed: mpv is downloaded by the user, grip.exe is built by install.ps1
+helper/mpv/
+helper/*.exe
